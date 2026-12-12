@@ -552,7 +552,9 @@ function to_model(m::Type{T}, row::DataFrames.DataFrameRow; skip_callbacks::Vect
               end
 
     try
-      setfield!(obj, unq_field, oftype(getfield(_m, unq_field), value))
+      # The default of a Union field may be nothing or missing, which no value converts to.
+      field_type = fieldtype(m, unq_field)
+      setfield!(obj, unq_field, field_type isa Union ? convert(field_type, value) : oftype(getfield(_m, unq_field), value))
     catch ex
       @error ex
 
