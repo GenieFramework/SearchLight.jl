@@ -5,6 +5,7 @@ using SearchLight
 export NotPersistedException, MissingDatabaseConfigurationException, DatabaseAdapterException
 export UnretrievedModelException, InvalidModelException
 export TypeConversionException, MissingConversionMethodException
+export MissingDefaultConstructorException
 
 abstract type SearchLightException <: Exception end
 
@@ -63,6 +64,24 @@ struct MissingConversionMethodException{T,R} <: Exception
   type::T
   value::R
 end
+
+
+"""
+    MissingDefaultConstructorException(model, exception)
+
+Thrown when the `model` type can not be instantiated without arguments. SearchLight builds every
+model it reads from the database starting from such a default instance.
+"""
+struct MissingDefaultConstructorException{X<:Exception} <: SearchLightException
+  model::Type
+  exception::X
+  msg::String
+end
+MissingDefaultConstructorException(model::Type, exception::Exception) =
+  MissingDefaultConstructorException(model, exception,
+    "MissingDefaultConstructorException: SearchLight can not create a default instance of $model because " *
+    "$model() failed with $(sprint(showerror, exception)). Models need a constructor that takes no arguments, " *
+    "for example a @kwdef struct where every field has a default value.")
 
 
 end

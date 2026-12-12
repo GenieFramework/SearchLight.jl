@@ -11,4 +11,5 @@ UnretrievedModelException
 InvalidModelException
 TypeConversionException
 MissingConversionMethodException
+MissingDefaultConstructorException
 ```
