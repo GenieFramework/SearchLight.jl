@@ -14,6 +14,7 @@ makedocs(
     warnonly = true,
     pages = [
         "Home" => "index.md",
+        "Getting started (without Genie)" => "getting_started.md",
         "SearchLight API" => [
           "Callbacks" => "API/callbacks.md",
           "Configuration" => "API/configuration.md",

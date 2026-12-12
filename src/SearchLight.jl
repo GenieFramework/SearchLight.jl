@@ -83,9 +83,16 @@ end
 """
     find(m::Type{T}, q::SQLQuery, j::Union{Nothing,Vector{SQLJoin}} = nothing)::Vector{T} where {T<:AbstractModel}
 
+Returns the models of type `m` matching the query `q`, as a vector that is empty when nothing matches.
+
 # Examples
 ```julia
+julia> q = SQLQuery(where = [SQLWhere(:year, 1965, ">=")], order = [SQLOrder(:year, :desc)], limit = 2);
 
+julia> [b.title for b in find(Book, q)]
+2-element Vector{String}:
+ "Count Zero"
+ "Neuromancer"
 ```
 """
 function find(m::Type{T}, q::SQLQuery, j::Union{Nothing,Vector{SQLJoin}} = nothing)::Vector{T} where {T<:AbstractModel}
@@ -148,6 +155,24 @@ function find(m::Type{T}, w::Vector{SQLWhereEntity};
   find(m, SQLQuery(where = w, order = order))
 end
 
+"""
+    find(m::Type{T}; order = SQLOrder(pk(m)), limit = SQLLimit(), offset::Int = 0, where_conditions...)::Vector{T} where {T<:AbstractModel}
+
+Returns the models of type `m` whose columns equal the values given as keyword arguments. The conditions are
+combined with `AND`; without any, all the rows are returned.
+
+# Examples
+```julia
+julia> [b.title for b in find(Book, author = "Frank Herbert")]
+2-element Vector{String}:
+ "Dune"
+ "Children of Dune"
+
+julia> [b.title for b in find(Book, author = "Frank Herbert", year = 1976)]
+1-element Vector{String}:
+ "Children of Dune"
+```
+"""
 function find(m::Type{T};
                       order = SQLOrder(pk(m)),
                       limit = SQLLimit(),
@@ -162,6 +187,27 @@ function onereduce(collection::Vector{T})::Union{Nothing,T} where {T<:AbstractMo
 end
 
 
+"""
+    findone(m::Type{T}; filters...)::Union{Nothing,T} where {T<:AbstractModel}
+
+Returns the first model of type `m` whose columns equal the values given as keyword arguments, or `nothing`
+when no row matches.
+
+# Examples
+```julia
+julia> findone(Book, title = "Solaris")
+Book
+| KEY            | VALUE         |
+|----------------|---------------|
+| author::String | Stanisław Lem |
+| id::DbId       | 4             |
+| title::String  | Solaris       |
+| year::Int64    | 1961          |
+
+julia> findone(Book, title = "No such book") === nothing
+true
+```
+"""
 function findone(m::Type{T}; filters...)::Union{Nothing,T} where {T<:AbstractModel}
   find(m; filters...) |> onereduce
 end
