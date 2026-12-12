@@ -63,3 +63,62 @@ end;
 =#
 
 end
+
+@safetestset "Config file is left alone when no adapter is loaded" begin
+  using SearchLight
+  import SearchLight.Generator.FileTemplates
+
+  if isempty(methods(FileTemplates.adapter_default_config))
+    workdir = pwd()
+    cd(mktempdir())
+
+    try
+      @test_throws MethodError SearchLight.Generator.newconfig()
+      @test ispath(SearchLight.DB_PATH) == false
+
+      mkpath(SearchLight.DB_PATH)
+      filepath = joinpath(SearchLight.DB_PATH, SearchLight.SEARCHLIGHT_DB_CONFIG_FILE_NAME)
+      write(filepath, "env: dev\n")
+
+      @test_throws MethodError SearchLight.Generator.newconfig()
+      @test read(filepath, String) == "env: dev\n"
+    finally
+      cd(workdir)
+    end
+  else
+    @test_skip "a database adapter is already loaded"
+  end
+end;
+
+
+@safetestset "Generated config file can be loaded" begin
+  using SearchLight
+  import SearchLight.Generator.FileTemplates
+
+  isempty(methods(FileTemplates.adapter_default_config)) &&
+    @eval FileTemplates.adapter_default_config() = """
+    env: $(SearchLight.config.app_env)
+
+    $(SearchLight.config.app_env):
+      adapter:  Stub
+      database: db/stub
+    """
+
+  workdir = pwd()
+  cd(mktempdir())
+
+  try
+    SearchLight.Generator.newconfig()
+    filepath = joinpath(SearchLight.DB_PATH, SearchLight.SEARCHLIGHT_DB_CONFIG_FILE_NAME)
+
+    @test count(startswith("env:"), readlines(filepath)) == 1
+
+    conn_info = SearchLight.Configuration.load(filepath)
+
+    @test haskey(conn_info, "adapter") == true
+    @test conn_info["config"]["log_queries"] == true
+    @test conn_info["config"]["log_level"] == ":debug"
+  finally
+    cd(workdir)
+  end
+end;

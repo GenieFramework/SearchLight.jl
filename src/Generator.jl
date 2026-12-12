@@ -167,10 +167,12 @@ end
 Creates a new configuration file.
 """
 function newconfig(path::String = SearchLight.DB_PATH; filename = SearchLight.SEARCHLIGHT_DB_CONFIG_FILE_NAME) :: Nothing
+  config = FileTemplates.newconfig()
+
   ispath(path) || mkpath(path)
   filepath = joinpath(path, filename) |> abspath
   open(filepath, "w") do io
-    write(io, FileTemplates.newconfig())
+    write(io, config)
   end
 
   @info "New config file create at $(filepath)"

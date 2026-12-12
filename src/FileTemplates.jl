@@ -159,8 +159,6 @@ function adapter_default_config end
 
 function newconfig() :: String
   """
-  env: $(SearchLight.config.app_env)
-
   $(adapter_default_config())
     config:
       log_queries: true
