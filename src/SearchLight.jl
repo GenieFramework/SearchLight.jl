@@ -46,6 +46,26 @@ function disconnect end
 
 function connection end
 
+
+function missing_adapter_hint(io::IO, ex::MethodError, arg_types, kwargs) :: Nothing
+  f = ex.f
+  isdefined(Core, :kwcall) && f === Core.kwcall && length(ex.args) > 1 && (f = ex.args[2])
+
+  f isa Function || return
+  parentmodule(f) in (SearchLight, Migration, Transactions, Generator.FileTemplates) || return
+  isempty(methods(f)) && isempty(methods(connect)) || return
+
+  print(io, "\nNo SearchLight database adapter is loaded, and `$(nameof(f))` is implemented by the adapter.",
+            "\nLoad the adapter for your database, for example `using SearchLightSQLite` ",
+            "(or SearchLightPostgreSQL, SearchLightMySQL, SearchLightOracle), then connect with `SearchLight.connect`.")
+
+  nothing
+end
+
+function __init__()
+  Base.Experimental.register_error_hint(missing_adapter_hint, MethodError)
+end
+
 #########################
 
 
