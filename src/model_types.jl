@@ -122,6 +122,7 @@ SQLInput(i::SQLInput) = i
 SQLInput(s::Symbol) = string(s) |> SQLInput
 SQLInput(r::SQLRaw) = SQLInput(r.value, raw = true)
 SQLInput(n::Nothing) = SQLInput("NULL", escaped = true, raw = true)
+SQLInput(m::Missing) = SQLInput(nothing)
 SQLInput(i::Intervals.Interval) = SQLInput(replace(string(i),".."=>","))
 SQLInput(a::Any) = string(a) |> SQLInput
 
