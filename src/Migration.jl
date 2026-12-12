@@ -501,6 +501,28 @@ const primary_key = column_id
 const pk = column_id
 
 
+"""
+    add_index(table_name, column_name; name = "", unique = false) :: Nothing
+
+Creates a database index on the column `column_name` of the table `table_name`. The method is provided by the
+database adapter.
+
+An index lets the database find the rows that match a value of the indexed column without reading the whole
+table. It adds no column and does not change query results. The database updates it on every insert, update and
+delete, so add indexes for the columns you filter, join or sort on, not for every column.
+
+The index is named `name`, or `SearchLight.index_name(table_name, column_name)` when no name is given. With
+`unique = true` the database also rejects rows that repeat a value already present in the column.
+
+# Examples
+```julia
+julia> add_index(:books, :author)
+[ Info: CREATE  INDEX books__idx_author ON books (author)
+
+julia> add_index(:books, :title, unique = true)
+[ Info: CREATE UNIQUE INDEX books__idx_title ON books (title)
+```
+"""
 function add_index end
 
 
