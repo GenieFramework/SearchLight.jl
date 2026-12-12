@@ -13,7 +13,7 @@ end
 
 function is_unique(field::Symbol, m::T)::ValidationResult where {T<:AbstractModel}
   obj = findone(typeof(m); NamedTuple(field => getfield(m, field))... )
-  if ( obj !== nothing && ! ispersisted(m) )
+  if ( obj !== nothing && getfield(obj, Symbol(pk(obj))) != getfield(m, Symbol(pk(m))) )
     return ValidationResult(invalid, :is_unique, "already exists")
   end
 
