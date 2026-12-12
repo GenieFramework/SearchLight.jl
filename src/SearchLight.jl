@@ -692,7 +692,7 @@ function prepare_column_name(column::SearchLight.SQLColumn, m::Type{T})::String 
   else
     column_data::Dict{Symbol,Any} = SearchLight.from_literal_column_name(column.value)
     if ! haskey(column_data, :table_name)
-      column_data[:table_name] = SearchLight.table(m)
+      column_data[:table_name] = isempty(column.table_name) ? SearchLight.table(m) : column.table_name
     end
     if ! haskey(column_data, :alias)
       column_data[:alias] = ""
@@ -925,7 +925,7 @@ function to_fully_qualified(m::Type{T}, v::String)::String where {T<:AbstractMod
 end
 function to_fully_qualified(m::Type{T}, c::SQLColumn)::String where {T<:AbstractModel}
   c.raw && return c.value
-  to_fully_qualified(c.value, table(m))
+  to_fully_qualified(c.value, isempty(c.table_name) ? table(m) : c.table_name)
 end
 
 
