@@ -552,7 +552,10 @@ function to_model(m::Type{T}, row::DataFrames.DataFrameRow; skip_callbacks::Vect
               end
 
     try
-      setfield!(obj, unq_field, oftype(getfield(_m, unq_field), value))
+      default = getfield(_m, unq_field)
+      field_type = default === nothing || default === missing ? fieldtype(typeof(_m), unq_field) : typeof(default)
+
+      setfield!(obj, unq_field, convert(field_type, value))
     catch ex
       @error ex
 
