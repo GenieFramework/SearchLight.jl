@@ -417,11 +417,7 @@ function findone_or_create(m::Type{T}; filters...)::T where {T<:AbstractModel}
   lookup = findone(m; filters...)
   lookup !== nothing && return lookup
 
-  _m::T = try
-    m()
-  catch ex
-    isa(ex, MethodError) ? Base.invokelatest(m) : rethrow(ex)
-  end
+  _m::T = default_instance(m)
 
   for (property, value) in filters
     setfield!(_m, Symbol(is_fully_qualified(string(property)) ? from_fully_qualified(string(property))[end] : property), value)
@@ -509,18 +505,25 @@ function to_models(m::Type{T}, df::DataFrames.DataFrame)::Vector{T} where {T<:Ab
 end
 
 
-function to_model(m::Type{T}, row::DataFrames.DataFrameRow; skip_callbacks::Vector{Symbol} = Symbol[])::T where {T<:AbstractModel}
-  _m::T = try
-    m()
+function default_instance(m::Type{T})::T where {T<:AbstractModel}
+  try
+    try
+      m()
+    catch ex
+      isa(ex, MethodError) ? Base.invokelatest(m) : rethrow(ex)
+    end
   catch ex
-    isa(ex, MethodError) ? Base.invokelatest(m) : rethrow(ex)
+    isa(ex, UndefKeywordError) || (isa(ex, MethodError) && ex.f === m && isempty(ex.args)) ?
+      throw(SearchLight.Exceptions.MissingDefaultConstructorException(m, ex)) :
+      rethrow(ex)
   end
+end
 
-  obj::T = try
-    m()
-  catch ex
-    isa(ex, MethodError) ? Base.invokelatest(m) : rethrow(ex)
-  end
+
+function to_model(m::Type{T}, row::DataFrames.DataFrameRow; skip_callbacks::Vector{Symbol} = Symbol[])::T where {T<:AbstractModel}
+  _m::T = default_instance(m)
+
+  obj::T = default_instance(m)
 
   set_fields = Symbol[]
 
