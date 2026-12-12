@@ -552,7 +552,7 @@ function to_model(m::Type{T}, row::DataFrames.DataFrameRow; skip_callbacks::Vect
               end
 
     try
-      setfield!(obj, unq_field, oftype(getfield(_m, unq_field), value))
+      setfield!(obj, unq_field, to_field_value(getfield(_m, unq_field), value))
     catch ex
       @error ex
 
@@ -581,6 +581,11 @@ function to_model(m::Type{T}, row::DataFrames.DataFrameRow; skip_callbacks::Vect
 
   obj
 end
+
+
+# Adapters that store dates as text hand them back as ISO 8601 strings.
+to_field_value(default, value) = oftype(default, value)
+to_field_value(::T, value::AbstractString) where {T<:Dates.TimeType} = parse(T, value)
 
 
 function to_model!!(m::Type{T}, df::DataFrames.DataFrame; row_index = 1)::T where {T<:AbstractModel}
