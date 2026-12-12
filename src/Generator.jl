@@ -17,7 +17,7 @@ Generates a new SearchLight model file and persists it to the resources folder.
 """
 function newmodel(name::Union{String,Symbol}; path::Union{String,Nothing} = nothing, pluralize::Bool = true) :: Nothing
   name = string(name) |> uppercasefirst
-  model_name = (Inflector.is_singular(name) ? Inflector.to_plural(name) : name) |> uppercasefirst
+  model_name = (pluralize && Inflector.is_singular(name) ? Inflector.to_plural(name) : name) |> uppercasefirst
 
   model_path = setup_resource_path(model_name, path; pluralize)
   mfn = model_file_name(model_name; pluralize)
@@ -38,7 +38,7 @@ function newresource(resource_name::Union{String,Symbol}; path::Union{String,Not
 
   sf = Inflector.to_singular(resource_name)
 
-  model_name = (sf === nothing ? resource_name : sf) |> uppercasefirst
+  model_name = (sf === nothing || ! pluralize ? resource_name : sf) |> uppercasefirst
 
   newmodel(model_name, path = path, pluralize = pluralize)
   new_table_migration(resource_name, pluralize = pluralize)
@@ -150,7 +150,7 @@ function write_resource_file(resource_path::String, file_name::String, resource_
         uname = Inflector.from_underscores(resource_name)
         uname = pluralize ? Inflector.to_plural(uname) : uname
 
-        write(f, FileTemplates.newtest(resource_name))
+        write(f, FileTemplates.newtest(resource_name, pluralize = pluralize))
       end
     end
   catch ex
@@ -201,7 +201,10 @@ end
 Generates the file name for the model corresponding to `resource_name`.
 """
 function model_file_name(resource_name::Union{String,Symbol}; pluralize::Bool = true) :: String
-  "$resource_name.jl"
+  resource_name = string(resource_name)
+  model_name = (pluralize ? something(Inflector.to_singular(resource_name), resource_name) : resource_name) |> uppercasefirst
+
+  "$(FileTemplates.model_module_name(model_name; pluralize)).jl"
 end
 
 
