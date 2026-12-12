@@ -95,13 +95,25 @@ end
 
 
 """
+    model_module_name(model_name::String; pluralize::Bool = true) :: String
+
+Name of the module wrapping the model `model_name`. It is never the name of the model itself.
+"""
+function model_module_name(model_name::String; pluralize::Bool = true) :: String
+  module_name = (pluralize ? Inflector.to_plural(model_name) : model_name) |> uppercasefirst
+
+  module_name == model_name ? module_name * "Model" : module_name
+end
+
+
+"""
     newmodel(model_name::String, resource_name::String = model_name) :: String
 
 Default content for a new SearchLight model.
 """
 function newmodel(model_name::String, resource_name::String = model_name; pluralize::Bool = true) :: String
   """
-  module $(Inflector.to_plural(model_name) |> uppercasefirst)
+  module $(model_module_name(model_name; pluralize))
 
   import SearchLight: AbstractModel, DbId
   import Base: @kwdef
@@ -124,7 +136,7 @@ Default content for a new SearchLight validator.
 """
 function newvalidator(validator_name::String; pluralize::Bool = true) :: String
   """
-  module $(Inflector.to_plural(validator_name) |> uppercasefirst)Validator
+  module $((pluralize ? Inflector.to_plural(validator_name) : validator_name) |> uppercasefirst)Validator
 
   using SearchLight, SearchLight.Validation
 
@@ -174,9 +186,9 @@ end
 
 Default content for a new test file.
 """
-function newtest(resource_name::String) :: String
+function newtest(resource_name::String; pluralize::Bool = true) :: String
   """
-  using Test, SearchLight, Main.UserApp, Main.UserApp.$(Inflector.to_plural(resource_name) |> uppercasefirst)
+  using Test, SearchLight, Main.UserApp, Main.UserApp.$(model_module_name(resource_name; pluralize))
 
   @testset "$resource_name unit tests" begin
 
