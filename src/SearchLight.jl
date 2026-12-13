@@ -196,8 +196,15 @@ end
 
 function count end
 
-function Base.count(m::Type{T}; where_conditions...)::Int where {T<:AbstractModel}
+# Takes `DataType` rather than `Type{T}` so it does not overwrite the adapters'
+# `count(::Type{T}, q = SQLQuery())`: positional calls go to the adapter, and
+# only keyword calls land here.
+function count(m::DataType; where_conditions...)::Int
   SearchLight.count(m, SQLQuery(where = [SQLWhereExpression("$(SQLColumn(x)) = ?", y) for (x,y) in where_conditions]))
+end
+
+function Base.count(m::Type{T}; where_conditions...)::Int where {T<:AbstractModel}
+  SearchLight.count(m; where_conditions...)
 end
 
 
