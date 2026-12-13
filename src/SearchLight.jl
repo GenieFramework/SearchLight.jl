@@ -552,7 +552,7 @@ function to_model(m::Type{T}, row::DataFrames.DataFrameRow; skip_callbacks::Vect
               end
 
     try
-      setfield!(obj, unq_field, oftype(getfield(_m, unq_field), value))
+      setfield!(obj, unq_field, to_field_value(fieldtype(typeof(_m), unq_field), getfield(_m, unq_field), value))
     catch ex
       @error ex
 
@@ -580,6 +580,24 @@ function to_model(m::Type{T}, row::DataFrames.DataFrameRow; skip_callbacks::Vect
   end
 
   obj
+end
+
+
+# A value converts to the type of the field's default, or to the declared type when that
+# default is nothing or missing. A value that already fits a Union field is kept as it is.
+function to_field_value(field_type::Type, default, value)
+  field_type isa Union && value isa field_type && return value
+
+  convert_field_value(default === nothing || default === missing ? field_type : typeof(default), value)
+end
+
+convert_field_value(T::Type, value) = convert(T, value)
+
+# Adapters that store dates as text hand them back as ISO 8601 strings.
+function convert_field_value(T::Type, value::AbstractString)
+  D = typeintersect(T, Dates.TimeType)
+
+  isconcretetype(D) ? parse(D, value) : convert(T, value)
 end
 
 
