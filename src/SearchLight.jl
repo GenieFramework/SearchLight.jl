@@ -544,7 +544,7 @@ function to_model(m::Type{T}, row::DataFrames.DataFrameRow; skip_callbacks::Vect
             end
 
       value = if isdefined(Serializer, :serializables) &&
-                  hasmethod(Serializer.serializables, Tuple{typeof(m)}) &&
+                  hasmethod(Serializer.serializables, Tuple{Type{T}}) &&
                   in(unq_field, Serializer.serializables(m))
                 Serializer.deserialize(typeof(getfield(_m, unq_field)), value)
               else
@@ -770,8 +770,8 @@ function to_sqlinput(m::T, field::Symbol, value; skip_callbacks::Vector{Symbol} 
             value
           end
 
-  value = if hasmethod(Serializer.serializables, Tuple{typeof(m)}) &&
-              in(field, Serializer.serializables(typeof(m))) &&
+  value = if hasmethod(Serializer.serializables, Tuple{Type{T}}) &&
+              in(field, Serializer.serializables(T)) &&
               hasmethod(Serializer.serialize, Tuple{typeof(value)})
             Serializer.serialize(value)
           else
