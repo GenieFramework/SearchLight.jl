@@ -360,13 +360,13 @@ function SQLWhereExpression(sql_expression::String, values::Vector{SQLInput})
     sql_expression = parts[2:end] |> strip
   end
 
-  SQLWhereExpression(sql_expression, [SQLInput(isa(v.value, AbstractString) ? replace(v.value, "?" => QUESTION_MARK_REPLACEMENT) : v.value) for v in values], condition)
+  SQLWhereExpression(sql_expression, SQLInput[SQLInput(isa(v.value, AbstractString) ? replace(v.value, "?" => QUESTION_MARK_REPLACEMENT) : v.value) for v in values], condition)
 end
 
 SQLWhereExpression(sql_expression::String, values...) = SQLWhereExpression(sql_expression, [values...])
 SQLWhereExpression(sql_expression::String) = SQLWhereExpression(sql_expression, SQLInput[])
 SQLWhereExpression(sql_expression::String, values::Dates.Date) = SQLWhereExpression(sql_expression, [SQLInput(string(values))])
-SQLWhereExpression(sql_expression::String, values::Vector{T}) where {T} = SQLWhereExpression(sql_expression, SQLInput(values))
+SQLWhereExpression(sql_expression::String, values::Vector{T}) where {T} = SQLWhereExpression(sql_expression, SQLInput[SQLInput(v) for v in values])
 SQLWhereExpression(sql_expression::String, values::T) where {T} = SQLWhereExpression(sql_expression, [SQLInput(values)])
 
 function string(we::SQLWhereExpression)
