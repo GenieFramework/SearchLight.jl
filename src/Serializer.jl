@@ -5,7 +5,7 @@ The `serialize and `deserialize` functions are used to convert the object to a s
 These methods should be specialized by the serializer and are automatically invoked by the `SearchLight` DB persisting and
 retrieval methods. See included `JsonSerializer` for an example.
 
-The user should specialize the `serializables` function to return a Vector{Symbol} of the models' properties that
+The user should specialize the `serializables` function on the model type to return a Vector{Symbol} of the models' properties that
 should be serialized.
 
 # Example
@@ -20,7 +20,7 @@ should be serialized.
   updated_at::DateTime = now()
 end
 
-SearchLight.Serializer.serializables(Session) = [:metadata]
+SearchLight.Serializer.serializables(::Type{Session}) = [:metadata]
 ```
 """
 module Serializer
